@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Project Catyclism | Вики Игры</title>
+    <!-- Preconnect for fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0c10;
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* custom scroll */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #14181f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff5e1a;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff7b3e;
+        }
+
+        /* background radiation effect (subtle) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(0, 20, 10, 0.3), rgba(0, 0, 0, 0.85));
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        /* animated grain overlay */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjUiIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikiIG9wYWNpdHk9IjAuMDYiLz48L3N2Zz4=');
+            opacity: 0.4;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* header section (neon-stalker vibe) */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffb347, #ff5e1a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 12px rgba(255, 94, 26, 0.3);
+            margin-bottom: 0.5rem;
+        }
+        .hero-tagline {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: #9ca3af;
+            border-top: 1px solid rgba(255, 94, 26, 0.4);
+            display: inline-block;
+            padding-top: 0.8rem;
+            letter-spacing: 1px;
+        }
+        .hero-badge {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: rgba(20, 24, 31, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #ff5e1a30;
+            color: #ffb375;
+        }
+        .badge i {
+            margin-right: 6px;
+            font-size: 0.7rem;
+        }
+
+        /* navigation & filters */
+        .nav-wiki {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #22272e;
+        }
+        .category-filter {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: transparent;
+            border: 1px solid #2d3748;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #cbd5e1;
+            font-family: 'Inter', sans-serif;
+        }
+        .filter-btn i {
+            margin-right: 6px;
+            font-size: 0.8rem;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: #ff5e1a;
+            border-color: #ff5e1a;
+            color: #0a0c10;
+            box-shadow: 0 0 8px #ff5e1a80;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7a8e;
+        }
+        #searchInput {
+            background: #11161c;
+            border: 1px solid #2a323c;
+            border-radius: 48px;
+            padding: 0.6rem 1rem 0.6rem 2.3rem;
+            color: #f0f3f8;
+            width: 240px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        #searchInput:focus {
+            outline: none;
+            border-color: #ff5e1a;
+            box-shadow: 0 0 0 2px rgba(255, 94, 26, 0.2);
+        }
+
+        /* card grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.8rem;
+            margin-top: 2rem;
+        }
+        /* wiki card styling */
+        .wiki-card {
+            background: rgba(14, 18, 23, 0.8);
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            border: 1px solid rgba(255, 94, 26, 0.2);
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .wiki-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 94, 26, 0.4);
+        }
+        .card-img {
+            height: 160px;
+            background-size: cover;
+            background-position: center 30%;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-start;
+            padding: 12px;
+        }
+        .card-cat {
+            background: #000000aa;
+            backdrop-filter: blur(6px);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffbc8c;
+            border-left: 2px solid #ff5e1a;
+        }
+        .card-content {
+            padding: 1.2rem 1.3rem 1.5rem;
+        }
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.3px;
+            background: linear-gradient(120deg, #fff, #cdd9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .card-desc {
+            color: #9aa9bb;
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.4;
+        }
+        .card-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #6c7e9e;
+            border-top: 1px solid #1e293b;
+            padding-top: 0.8rem;
+            margin-top: 0.2rem;
+        }
+        .card-stats span i {
+            margin-right: 4px;
+            color: #ff7b3e;
+        }
+
+        /* modal (full article view) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.25s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-container {
+            background: #0f131b;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            border-radius: 32px;
+            border: 1px solid #ff5e1a60;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.6);
+            animation: modalFade 0.2s ease;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.96);}
+            to { opacity: 1; transform: scale(1);}
+        }
+        .modal-header {
+            padding: 1.5rem 2rem 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232b34;
+        }
+        .modal-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffbc8c, #ff5e1a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .close-modal {
+            background: #1e293b;
+            border: none;
+            color: #ffb375;
+            font-size: 1.5rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .close-modal:hover {
+            background: #ff5e1a;
+            color: #0a0c10;
+        }
+        .modal-body {
+            padding: 1.5rem 2rem 2rem;
+        }
+        .modal-body h3 {
+            color: #ff9f5e;
+            margin: 1rem 0 0.3rem;
+        }
+        .modal-body p {
+            margin-bottom: 1rem;
+            color: #ccd6f0;
+        }
+        .modal-badge {
+            display: inline-block;
+            background: #1e2a3a;
+            border-radius: 30px;
+            padding: 0.2rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* footer */
+        footer {
+            margin-top: 4rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #4b5568;
+            border-top: 1px solid #1e293b;
+            padding-top: 2rem;
+        }
+
+        /* responsive */
+        @media (max-width: 720px) {
+            .container {
+                padding: 1rem;
+            }
+            .hero h1 {
+                font-size: 2.6rem;
+            }
+            .nav-wiki {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box #searchInput {
+                width: 100%;
+            }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            background: #0f1218;
+            border-radius: 48px;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-skull"></i> ЗОНА ОТЧУЖДЕНИЯ</h1>
+        <div class="hero-tagline">// Энциклопедия сталкеров, аномалий и артефактов //</div>
+        <div class="hero-badge">
+            <span class="badge"><i class="fas fa-radiation"></i> Радиоактивный фон: высокий</span>
+            <span class="badge"><i class="fas fa-map-marker-alt"></i> 30+ записей</span>
+            <span class="badge"><i class="fas fa-flask"></i> Артефакты, мутанты, фракции</span>
+        </div>
+    </div>
+    
+    <div class="nav-wiki">
+        <div class="category-filter">
+            <button class="filter-btn active" data-filter="all"><i class="fas fa-globe"></i> Все записи</button>
+            <button class="filter-btn" data-filter="location"><i class="fas fa-map"></i> Локации</button>
+            <button class="filter-btn" data-filter="artifact"><i class="fas fa-gem"></i> Артефакты</button>
+            <button class="filter-btn" data-filter="mutant"><i class="fas fa-paw"></i> Мутанты</button>
+            <button class="filter-btn" data-filter="faction"><i class="fas fa-users"></i> Фракции</button>
+        </div>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Поиск по зоне...">
+        </div>
+    </div>
+
+    <div class="cards-grid" id="wikiGrid"></div>
+    <div id="noResultsMessage" style="display: none;"></div>
+</div>
+
+<footer>
+    <p><i class="fas fa-skull-crossbones"></i> Данные собраны сталкерами из глубин Зоны. Информация проверена на выживаемость.</p>
+    <p>© Чернобыльская Вики — Игровой гид по миру "STALKER: Тень Чернобыля" и вселенной Зоны Отчуждения</p>
+</footer>
+
+<!-- Modal Structure -->
+<div id="articleModal" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="modalTitle"></h2>
+            <button class="close-modal" id="closeModalBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- dynamic -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- WIKI DATABASE (уникальные записи о Чернобыльской зоне) ----------
+    const wikiEntries = [
+        { id: 1, title: "Болота (Великие Болота)", category: "location", desc: "Обширная заболоченная территория на юге Зоны. Опасные топи, кровососы и редкие артефакты «Слеза Зоны».", details: "Болота считаются одним из самых гиблых мест, но бывалые сталкеры находят там убежище от военных. Здесь берёт начало река, а также находится заброшенная деревня. Особо ценятся артефакты-биореакторы.", image: "https://placehold.co/600x400/1e2a2e/ff8c42?text=Великие+Болота" },
+        { id: 2, title: "Кордон", category: "location", desc: "Первая линия обороны украинской армии. Блокпосты, старые склады и подход к южной части Зоны.", details: "Кордон часто атакуют мутанты, но здесь работает торговец Сидорович. Множество новичков начинают свой путь именно тут, рискуя нарваться на военный патруль.", image: "https://placehold.co/600x400/20262e/ff8c42?text=Кордон" },
+        { id: 3, title: "Рыжий Лес", category: "location", desc: "Мрачный лес с рыжей листвой, мощнейшая аномальная активность. Пси-воздействие.", details: "Лес появился после аварии, деревья мутировали. Здесь обитают полтергейсты и редчайший артефакт «Кристалл души». Сталкеры обходят его за 10 км.", image: "https://placehold.co/600x400/2c1e1a/ff8c42?text=Рыжий+Лес" },
+        { id: 4, title: "«Кровосос»", category: "mutant", desc: "Огромный мутант-невидимка с мощными щупальцами. Встреча в тёмных подземельях — почти гарантированная смерть.", details: "Кровососы умеют становиться почти невидимыми, издают низкочастотный рык, парализующий волю. Наиболее опасны стаями. Боеприпасы: дробовик и бронебойные.", image: "https://placehold.co/600x400/2a1818/ff8c42?text=Кровосос" },
+        { id: 5, title: "Псевдогигант", category: "mutant", desc: "Колоссальное биологическое оружие массой до 2 тонн. Ударная волна способна опрокинуть БТР.", details: "Псевдогигант редко встречается в одиночку. Обладает толстой шкурой и огромной силой. Сталкеры обходят его скопления стороной, используя артиллерию.", image: "https://placehold.co/600x400/1f2a22/ff8c42?text=Псевдогигант" },
+        { id: 6, title: "Снорк", category: "mutant", desc: "Мутировавший человек с мощными задними конечностями и противогазом, вросшим в голову.", details: "Снорки великолепно прыгают, атакуют внезапно из-за укрытий. Их экзоскелет требует точных попаданий в голову. Живут в подземных тоннелях.", image: "https://placehold.co/600x400/1b261c/ff8c42?text=Снорк" },
+        { id: 7, title: "«Каменный цветок»", category: "artifact", desc: "Один из самых ценных артефактов, повышает выносливость и регенерацию.", details: "Каменный цветок возникает в термальных аномалиях. Снижает радиационный фон у носителя, но требует специального контейнера.", image: "https://placehold.co/600x400/144d2b/ff8c42?text=Каменный+цветок" },
+        { id: 8, title: "«Кристалл»", category: "artifact", desc: "Увеличивает электрическую защиту, но вызывает небольшую радиацию. Используется артефактологами.", details: "Часто встречается в электрро-аномалиях. Ценится «Долгом» для создания улучшенных батарей.", image: "https://placehold.co/600x400/1d3557/ff8c42?text=Кристалл" },
+        { id: 9, title: "«Медуза»", category: "artifact", desc: "Снижает физический урон, распространенный среди одиночек.", details: "Артефакт гравитационного происхождения. Притягивает легкие предметы. Его можно встретить на воронках от аномалий 'Трамплин'.", image: "https://placehold.co/600x400/173e3f/ff8c42?text=Медуза" },
+        { id: 10, title: "Долг (Duty)", category: "faction", desc: "Военизированная группировка, цель — уничтожение Зоны и сдерживание мутантов.", details: "Долг базируется на агропром-комбинате. Враждует со Свободой, но их взаимодействие сложное. Носят черно-красную униформу.", image: "https://placehold.co/600x400/2c2c2c/ff8c42?text=Долг" },
+        { id: 11, title: "Свобода (Freedom)", category: "faction", desc: "Анархисты, выступающие за свободное изучение Зоны. Враги Долга.", details: "Свобода утверждает, что Зона имеет право на существование и даёт новые возможности. Основная база — Тёмная долина.", image: "https://placehold.co/600x400/2f5230/ff8c42?text=Свобода" },
+        { id: 12, title: "Монолит", category: "faction", desc: "Фанатики, поклоняющиеся вымышленному 'Монолиту' в центре Зоны. Зомбированные и опасные.", details: "Члены Монолита отказываются от переговоров, вооружены до зубов. Охраняют Саркофаг и выжигатель мозгов.", image: "https://placehold.co/600x400/292421/ff8c42?text=Монолит" },
+        { id: 13, title: "ЧАЭС (Саркофаг)", category: "location", desc: "Эпицентр трагедии, самая опасная точка Зоны. Невероятные аномалии и поток радиации.", details: "Под Саркофагом находится источник свечения — мифический Монолит, притягивающий всех искателей наживы и славы.", image: "https://placehold.co/600x400/2a2b2f/ff8c42?text=ЧАЭС" },
+        { id: 14, title: "Болотный Доктор", category: "faction", desc: "Таинственный отшельник, знающий Зону как никто другой. Лечит сталкеров редкими артефактами.", details: "Считается легендой. Встреча с ним символизирует особую удачу (или проклятие). О его группировке почти ничего не известно.", image: "https://placehold.co/600x400/1d3b34/ff8c42?text=Болотный+Доктор" },
+        { id: 15, title: "Зомбированные", category: "mutant", desc: "Люди, потерявшие рассудок от выбросов пси-поля. Бродят с пустыми глазами и стреляют во всё живое.", details: "Зомбированные сохранили базовые навыки оружия. Опасны стайными атаками и нечувствительностью к боли.", image: "https://placehold.co/600x400/3e474c/ff8c42?text=Зомбированные" }
+    ];
+
+    let currentFilter = "all";
+    let currentSearch = "";
+
+    // helper render
+    const gridContainer = document.getElementById("wikiGrid");
+    const noResultsDiv = document.getElementById("noResultsMessage");
+
+    function renderCards() {
+        let filtered = wikiEntries.filter(entry => {
+            if (currentFilter !== "all" && entry.category !== currentFilter) return false;
+            if (currentSearch.trim() !== "") {
+                const query = currentSearch.trim().toLowerCase();
+                return entry.title.toLowerCase().includes(query) || entry.desc.toLowerCase().includes(query);
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            gridContainer.style.display = "none";
+            noResultsDiv.style.display = "block";
+            noResultsDiv.innerHTML = `<div class="no-results"><i class="fas fa-radiation fa-3x" style="margin-bottom: 1rem; opacity:0.6;"></i><h3>Ничего не найдено в Зоне...</h3><p>Попробуйте другой запрос или сбросьте фильтр.</p></div>`;
+            return;
+        }
+
+        gridContainer.style.display = "grid";
+        noResultsDiv.style.display = "none";
+        gridContainer.innerHTML = filtered.map(entry => `
+            <div class="wiki-card" data-id="${entry.id}">
+                <div class="card-img" style="background-image: linear-gradient(0deg, #0a0c10 0%, transparent 70%), url('${entry.image}'); background-size: cover;">
+                    <div class="card-cat"><i class="fas ${getIconForCategory(entry.category)}"></i> ${translateCategory(entry.category)}</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">${escapeHtml(entry.title)}</div>
+                    <div class="card-desc">${escapeHtml(entry.desc)}</div>
+                    <div class="card-stats">
+                        <span><i class="fas fa-book-open"></i> подробнее</span>
+                        <span><i class="fas fa-radiation"></i> опасность: выс.</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // attach event listeners to cards
+        document.querySelectorAll('.wiki-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const id = parseInt(card.getAttribute('data-id'));
+                const entry = wikiEntries.find(e => e.id === id);
+                if (entry) openModal(entry);
+            });
+        });
+    }
+
+    function getIconForCategory(cat) {
+        switch(cat) {
+            case 'location': return 'fa-map-marked-alt';
+            case 'artifact': return 'fa-gem';
+            case 'mutant': return 'fa-dragon';
+            case 'faction': return 'fa-flag';
+            default: return 'fa-skull';
+        }
+    }
+
+    function translateCategory(cat) {
+        const map = {
+            location: "ЛОКАЦИЯ",
+            artifact: "АРТЕФАКТ",
+            mutant: "МУТАНТ",
+            faction: "ФРАКЦИЯ"
+        };
+        return map[cat] || "ЗАПИСЬ";
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    function openModal(entry) {
+        const modal = document.getElementById("articleModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalBody = document.getElementById("modalBody");
+
+        modalTitle.innerText = entry.title;
+        const categoryLabel = translateCategory(entry.category);
+        const icon = getIconForCategory(entry.category);
+        let extraDetails = "";
+        if (entry.category === "artifact") extraDetails = `<h3><i class="fas fa-charging-station"></i> Свойства:</h3><p>Артефакт можно носить в специальном контейнере. Радиоактивность средняя, требует осторожного обращения.</p>`;
+        if (entry.category === "mutant") extraDetails = `<h3><i class="fas fa-fist-raised"></i> Тактика:</h3><p>Рекомендуется держаться дистанции, использовать дробовик. Наиболее уязвимы зоны головы и спины.</p>`;
+        if (entry.category === "location") extraDetails = `<h3><i class="fas fa-compass"></i> Опасности:</h3><p>Аномалии, мутанты и враждебные группировки патрулируют территорию. Рекомендован детектор артефактов.</p>`;
+        if (entry.category === "faction") extraDetails = `<h3><i class="fas fa-hand-fist"></i> Отношения:</h3><p>Сложная дипломатия в Зоне. Данная группировка влияет на баланс сил вокруг ЧАЭС.</p>`;
+
+        modalBody.innerHTML = `
+            <div class="modal-badge"><i class="fas ${icon}"></i> ${categoryLabel}</div>
+            <p>${escapeHtml(entry.details)}</p>
+            ${extraDetails}
+            <p style="margin-top: 12px; font-style: italic; border-left: 2px solid #ff5e1a; padding-left: 12px;">«${escapeHtml(entry.desc)}»</p>
+            <hr style="border-color:#2a3a44; margin: 16px 0;">
+            <small><i class="fas fa-dice-d6"></i> ID информации: ${entry.id} — сводки из архива сталкеров.</small>
+        `;
+        modal.classList.add("active");
+    }
+
+    // filter + search event handlers
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    filterBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            filterBtns.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentFilter = btn.getAttribute("data-filter");
+            renderCards();
+        });
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", (e) => {
+        currentSearch = e.target.value;
+        renderCards();
+    });
+
+    // modal closing logic
+    const modal = document.getElementById("articleModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    function closeModal() {
+        modal.classList.remove("active");
+    }
+    closeModalBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("active")) closeModal();
+    });
+
+    // initial render
+    renderCards();
+</script>
+</body>
+</html>
